@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Liga del Recreo</title>
+<meta name="claude:search" content="Videojuego de fútbol arcade en 2.5D ambientado en patios de colegio, al estilo de las recreativas de los 90. Se juega con joystick táctil, teclado o mando: pases, pases al hueco, centros, remates, tiros con efecto y faltas con barrera. Tiene liga, copa con penaltis, partido suelto, reto de faltas, cinco niveles de dificultad y ocho patios distintos.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="Fútbol arcade en patios de colegio: liga, copa y faltas con efecto.">
+<meta name="theme-color" content="#1b2768">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Recreo">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="icon" href="icono-192.png">
+<link rel="manifest" href="app.webmanifest">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<div id="juego">
+  <canvas id="lienzo" aria-label="Campo de juego"></canvas>
+  <div id="hud" hidden>
+    <div id="zona"></div>
+    <div id="marcador"><span class="eq" id="mL"></span><b id="mG">0 - 0</b><span class="eq" id="mV"></span><i id="mR">00:00</i></div>
+    <div id="tanda" hidden></div>
+    <button id="pausa" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+    <div id="base"><div id="palo"></div></div>
+    <div id="botones">
+      <button data-b="hondo" class="bh"><svg viewBox="0 0 24 24"><path d="M4 20 14 10M8 9h7v7M17 4h4v4"/></svg><span></span></button>
+      <button data-b="centro" class="bc"><svg viewBox="0 0 24 24"><path d="M3 18C6 6 16 5 20 13M20 7v7h-7"/></svg><span></span></button>
+      <button data-b="tiro" class="bt"><svg viewBox="0 0 24 24"><circle cx="16" cy="12" r="5"/><path d="M2 8h6M1 12h7M2 16h6"/></svg><span></span></button>
+      <button data-b="pase" class="bp"><svg viewBox="0 0 24 24"><path d="M3 12h16M13 6l6 6-6 6"/></svg><span></span></button>
+    </div>
+    <div id="nombre"></div>
+    <div id="consejo" hidden></div>
+  </div>
+  <div id="aviso" aria-live="polite"></div>
+  <div id="repe" hidden>Repetición <small>toca para saltar</small></div>
+  <main id="ui"></main>
+  <div id="carga"><h1 class="logo"><span>Liga del</span><b>Recreo</b></h1><div class="barra"><i id="cb"></i></div><p id="ct">Sacando los balones…</p></div>
+</div>
+<script src="js/datos.js"></script>
+<script src="js/partido.js"></script>
+<script src="js/graficos.js"></script>
+<script src="js/escena.js"></script>
+<script src="js/sonido.js"></script>
+<script src="js/mandos.js"></script>
+<script src="js/torneos.js"></script>
+<script src="js/principal.js"></script>
+<script>if('serviceWorker' in navigator&&(location.hostname.endsWith('.github.io')||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>

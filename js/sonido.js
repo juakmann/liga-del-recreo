@@ -1,0 +1,32 @@
+// Todo el sonido se sintetiza: silbato, chuts, griterío, timbre y una musiquilla de menú.
+class Sonido{
+  constructor(){this.ctx=null;this.vol={efectos:1,musica:.6};this.mus=null;}
+  abre(){if(this.ctx){if(this.ctx.state!=='running')this.ctx.resume().catch(()=>{});return;}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;try{const c=this.ctx=new C();this.out=c.createDynamicsCompressor();this.out.connect(c.destination);this.fx=c.createGain();this.fx.gain.value=this.vol.efectos;this.fx.connect(this.out);this.gm=c.createGain();this.gm.gain.value=this.vol.musica*.5;this.gm.connect(this.out);
+      const n=c.sampleRate*2,b=this.ruido=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+      // rumor de patio: varias bandas moduladas
+      this.amb=c.createGain();this.amb.gain.value=0;this.amb.connect(this.fx);for(const[f,q,g,l]of[[620,1.2,.5,.23],[1150,1.6,.42,.37],[1900,2.2,.20,.51]]){const s=c.createBufferSource();s.buffer=b;s.loop=true;s.playbackRate.value=.7+l;const p=c.createBiquadFilter();p.type='bandpass';p.frequency.value=f;p.Q.value=q;const a=c.createGain();a.gain.value=g;const o=c.createOscillator(),oa=c.createGain();o.frequency.value=l;oa.gain.value=g*.45;o.connect(oa).connect(a.gain);o.start();s.connect(p).connect(a).connect(this.amb);s.start();}
+    }catch(e){this.ctx=null;}}
+  ajusta(k,v){this.vol[k]=v;if(!this.ctx)return;if(k==='efectos')this.fx.gain.value=v;else this.gm.gain.value=v*.5;}
+  ambiente(v){if(this.ctx)this.amb.gain.setTargetAtTime(v,this.ctx.currentTime,.4);}
+  ton(f0,f1,d,g,tipo='sine',t=0,dest){const c=this.ctx;if(!c)return;const T=c.currentTime+t,o=c.createOscillator(),a=c.createGain();o.type=tipo;o.frequency.setValueAtTime(f0,T);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),T+d);a.gain.setValueAtTime(g,T);a.gain.exponentialRampToValueAtTime(.0008,T+d);o.connect(a).connect(dest||this.fx);o.start(T);o.stop(T+d+.02);}
+  soplo(f,q,d,g,t=0,tipo='bandpass',f1){const c=this.ctx;if(!c)return;const T=c.currentTime+t,s=c.createBufferSource(),p=c.createBiquadFilter(),a=c.createGain();s.buffer=this.ruido;p.type=tipo;p.frequency.setValueAtTime(f,T);if(f1)p.frequency.exponentialRampToValueAtTime(f1,T+d);p.Q.value=q;a.gain.setValueAtTime(g,T);a.gain.exponentialRampToValueAtTime(.0008,T+d);s.connect(p).connect(a).connect(this.fx);s.start(T,Math.random());s.stop(T+d+.02);}
+  chut(f){const k=clamp(f/18,.2,1);this.ton(170+60*k,55,.10+.05*k,.55*k+.12);this.soplo(1400+900*k,.9,.05,.35*k);}
+  bote(f){this.ton(150,80,.07,clamp(f/14,.04,.3));}
+  silbato(n=1){const c=this.ctx;if(!c)return;for(let i=0;i<n;i++){const T=c.currentTime+i*.28,d=i===n-1?.42:.16;const a=c.createGain();a.gain.setValueAtTime(.0001,T);a.gain.linearRampToValueAtTime(.13,T+.015);a.gain.setValueAtTime(.13,T+d-.04);a.gain.linearRampToValueAtTime(.0001,T+d);a.connect(this.fx);for(const f of[2350,2820]){const o=c.createOscillator();o.type='triangle';o.frequency.value=f;const l=c.createOscillator(),lg=c.createGain();l.frequency.value=33;lg.gain.value=90;l.connect(lg).connect(o.frequency);o.connect(a);o.start(T);o.stop(T+d);l.start(T);l.stop(T+d);}}}
+  // gritos de niños: osciladores con formantes
+  gritos(n,d,g,sube=1.15){const c=this.ctx;if(!c)return;for(let i=0;i<n;i++){const T=c.currentTime+Math.random()*.18,f=430+Math.random()*420,D=d*(.6+Math.random()*.5);const o=c.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f*.8,T);o.frequency.linearRampToValueAtTime(f*sube,T+D*.25);o.frequency.linearRampToValueAtTime(f*.86,T+D);const v=c.createOscillator(),vg=c.createGain();v.frequency.value=5+Math.random()*3;vg.gain.value=f*.025;v.connect(vg).connect(o.frequency);const a=c.createGain();a.gain.setValueAtTime(.0001,T);a.gain.linearRampToValueAtTime(g/n*1.6,T+.06);a.gain.exponentialRampToValueAtTime(.0008,T+D);for(const[F,q]of[[850+Math.random()*250,5],[1500+Math.random()*500,7],[3000,6]]){const p=c.createBiquadFilter();p.type='bandpass';p.frequency.value=F;p.Q.value=q;o.connect(p).connect(a);}a.connect(this.fx);o.start(T);o.stop(T+D+.05);v.start(T);v.stop(T+D+.05);}}
+  gol(){this.gritos(16,1.9,1.5,1.3);this.soplo(1100,.7,2.4,.34,0,'bandpass',800);[523,659,784,1047].forEach((f,i)=>this.ton(f,f,.22,.13,'square',.12+i*.10));}
+  uy(){this.gritos(9,.8,.75,.8);this.soplo(700,.8,.8,.16,0,'bandpass',420);}
+  palo(){[820,1310,2090].forEach((f,i)=>this.ton(f,f*.98,.5-.1*i,.2/(i+1),'triangle'));this.uy();}
+  red(){this.soplo(3200,.6,.28,.22,0,'bandpass',1500);}
+  valla(f){for(let i=0;i<5;i++)this.ton(900+Math.random()*2200,700,.12+Math.random()*.15,.04*clamp(f/10,.3,1),'square',i*.018);}
+  parada(){this.soplo(500,1,.09,.5);this.ton(120,70,.09,.4);this.gritos(6,.6,.5,1.1);}
+  golpe(){this.ton(210,70,.12,.4,'square');this.soplo(900,1,.08,.3);}
+  timbre(){const c=this.ctx;if(!c)return;for(let i=0;i<26;i++){const t=i*.062;this.ton(1870,1860,.09,.075,'square',t);this.ton(2610,2600,.07,.05,'triangle',t);}}
+  toque(){this.ton(620,880,.06,.10,'square');}
+  musica(si){if(!this.ctx)return;if(!si){if(this.mus){clearInterval(this.mus);this.mus=null;}return;}if(this.mus)return;const c=this.ctx;let paso=0,T=c.currentTime+.08;const N=m=>440*Math.pow(2,(m-69)/12),d=60/138/2;
+    const mel=[76,0,79,76,74,0,72,0,74,76,0,72,69,0,67,0, 72,0,76,72,71,0,67,0,69,71,72,74,76,0,74,0, 77,0,81,77,76,0,72,0,74,76,77,74,72,0,69,0, 71,72,74,71,67,0,74,0,72,0,72,76,79,0,0,0];const baj=[48,55,45,52,53,48,43,55, 48,55,45,52,53,55,48,43];
+    const nota=(f,t,D,g,tp)=>{const o=c.createOscillator(),a=c.createGain();o.type=tp;o.frequency.value=f;a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.001,t+D);o.connect(a).connect(this.gm);o.start(t);o.stop(t+D+.02);};
+    const plat=(t,g,f)=>{const s=c.createBufferSource(),p=c.createBiquadFilter(),a=c.createGain();s.buffer=this.ruido;p.type='highpass';p.frequency.value=f;a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.001,t+.05);s.connect(p).connect(a).connect(this.gm);s.start(t,Math.random());s.stop(t+.07);};
+    this.mus=setInterval(()=>{if(c.state!=='running')return;if(T<c.currentTime-.3)T=c.currentTime+.05;while(T<c.currentTime+.25){const i=paso%64,m=mel[i];if(m){nota(N(m),T,d*1.7,.16,'square');nota(N(m-12),T,d*1.2,.07,'triangle');}const b=baj[Math.floor(i/4)];if(i%2===0)nota(N(b-(i%4===2?0:12)+12-12),T,d*1.6,.26,'triangle');if(i%4===2)[0,4,7].forEach(k=>nota(N(b+12+(k===4&&[45,52].includes(b)?3:k)),T,d*.7,.045,'square'));plat(T,i%4===2?.16:.05,i%4===2?2500:7000);if(i%8===0)nota(70,T,.09,.4,'sine');paso++;T+=d;}},60);}
+}
