@@ -33,7 +33,7 @@ class Partido{
   iniciar(){this.aFase('centro');this.avisa('pita',{n:1});}
   aFase(f){this.fase=f;this.ft=0;this.carga=null;this.cola=null;if(f!=='juego')this.recep=null;}
   // ---------- balón ----------
-  patada(p,vx,vy,vz,ef=0,tipo='pase'){const b=this.b;b.due=null;b.manos=null;b.vx=vx;b.vy=vy;b.vz=vz;b.ef=ef;b.ult=p;b.edad=0;b.id=(b.id||0)+1;for(const e of this.eq)e.j[0].penal=false;b.tiro=tipo==='tiro'?p:null;b.tipo=tipo;b.esq=false;if(p){p.frio=.38;}
+  patada(p,vx,vy,vz,ef=0,tipo='pase'){const b=this.b;b.due=null;b.manos=null;b.vx=vx;b.vy=vy;b.vz=clamp(vz,-7,tipo==='tiro'?7.2:8.8);b.ef=ef;b.ult=p;b.edad=0;b.id=(b.id||0)+1;for(const e of this.eq)e.j[0].penal=false;b.tiro=tipo==='tiro'?p:null;b.tipo=tipo;b.esq=false;if(p){p.frio=.38;}
     if(tipo==='tiro'&&p)p.eq.tiros++;this.avisa('chut',{f:hyp(vx,vy),x:b.x,y:b.y,tipo});this.predecir();}
   predecir(){const b=this.b,P=this.pred;let {x,y,z,vx,vy,vz,ef}=b;P.length=0;const h=.05;for(let i=0;i<44;i++){P.push([x,y,z,Math.hypot(vx,vy)]);const s=hyp(vx,vy);
       if(z>.02||vz>.5){vz-=GRAV*h;const d=1-.10*h;vx*=d;vy*=d;}else{const n=Math.max(0,s-this.patio.fr*h);if(s>1e-3){vx*=n/s;vy*=n/s;}}
@@ -81,42 +81,46 @@ class Partido{
     let q=cerca[0];if(tipo==='puerta')q=e.j[0];if(tipo==='falta'||tipo==='penalti')q=e.j.slice(1).sort((a,c)=>c.tiro+c.tec-a.tiro-a.tec)[0];if(tipo==='corner')q=e.j[y>0?4:3];S.q=q;
     const rest=e.j.filter(p=>p!==q&&!p.por),def=r.j.filter(p=>!p.por);const pon=(p,X,Y)=>{p.tx=clamp(X,-LX+.4,LX-.4);p.ty=clamp(Y,-LY+.4,LY-.4);};
     const gx=at*LX;
-    if(tipo==='banda'){q.tx=x;q.ty=sgn(y)*(LY+.25);const o=[[2.5,3],[-3,3.5],[6,5],[-7,6]];rest.forEach((p,i)=>pon(p,x+at*o[i][0],y-sgn(y)*o[i][1]));def.forEach((p,i)=>pon(p,x+at*([3.6,-1.5,7.5,10,2][i]),y-sgn(y)*([3.6,4.5,5.6,8,8][i])));}
+    if(tipo==='banda'){q.tx=x;q.ty=sgn(y)*(LY+.25);const o=[[2.2,3.2],[-2.8,3.4],[6.2,4.4],[-6.5,5.5]];rest.forEach((p,i)=>pon(p,x+at*o[i][0],y-sgn(y)*o[i][1]));def.forEach((p,i)=>pon(p,x+at*([4.9,-.3,8.6,11,2][i]),y-sgn(y)*([5.2,6.4,5.6,8,9][i])));}
     else if(tipo==='corner'){q.tx=x+at*.45;q.ty=y+sgn(y)*.45;const o=[[-3.2,.5],[-4.6,-1.8],[-2.4,-1.4],[-9.5,2]];rest.sort((a,c)=>c.tiro-a.tiro).forEach((p,i)=>pon(p,gx+at*o[i][0],sgn(y)*o[i][1]));const d=[[-1.6,1.6],[-2.6,-.2],[-3.9,-1.2],[-5,1.8],[-9,0]];def.forEach((p,i)=>pon(p,gx+at*d[i][0],sgn(y)*d[i][1]));}
     else if(tipo==='puerta'){q.tx=x-at*.6;q.ty=y;rest.forEach((p,i)=>pon(p,x+at*[5,5,12,12,17][i],[-6,6,-6.5,6.5,0][i]));def.forEach((p,i)=>pon(p,x+at*[10,10.5,15,15,20][i],[-3.5,3.5,-6,6,0][i]));}
-    else if(tipo==='falta'){const dx=gx-x,dy=-y,d=hyp(dx,dy);S.dist=d;S.aPorteria=d<15.5;q.tx=x-dx/d*1.5;q.ty=y-dy/d*1.5;
-      const o=[[-3.5,3.4],[-4,-3.4],[-6.5,0]];const lejos=[[4,-4],[5,4],[8.5,0]];rest.forEach((p,i)=>{if(i===3)pon(p,x-at*7,0);else if(S.aPorteria)pon(p,gx+at*o[i][0],o[i][1]);else pon(p,x+at*lejos[i][0],y*.6+lejos[i][1]);});
+    else if(tipo==='falta'){const dx=gx-x,dy=-y,d=hyp(dx,dy);S.dist=d;S.aPorteria=d<15.5;q.tx=x-dx/d*1.35-dy/d*.95;q.ty=y-dy/d*1.35+dx/d*.95;
+      const o=[[-3.5,3.4],[-4,-3.4],[-6.5,0]];const lejos=[[4,-4],[5,4],[8.5,0]];rest.forEach((p,i)=>{if(i===3)pon(p,x-at*7,y>0?-5:5);else if(S.aPorteria)pon(p,gx+at*o[i][0],o[i][1]);else pon(p,x+at*lejos[i][0],y*.6+lejos[i][1]);});
       if(S.aPorteria){const n=d<12?3:2,ux=dx/d,uy=(dy)/d,bd=Math.min(3.1,d*.45);const w=def.slice().sort((p,c)=>hyp(p.x-x,p.y-y)-hyp(c.x-x,c.y-y)).slice(0,n);S.barrera=w;w.forEach((p,i)=>{const l=(i-(n-1)/2)*.52+.22*sgn(y||1)*0;p.tx=x+ux*bd-uy*l;p.ty=y+uy*bd+ux*l;p.muro=true;});def.filter(p=>!w.includes(p)).forEach((p,i)=>pon(p,gx-at*[3,3.4,6][i],[2.4,-2.6,0][i]));}
       else def.forEach((p,i)=>pon(p,x+at*[4,6,6.5,10,12][i],y*.5+[0,-4,4,-2.5,2.5][i]));}
-    else if(tipo==='penalti'){b.x=S.x=gx-at*AREA;b.y=S.y=0;q.tx=S.x-at*1.7;q.ty=0;[...rest,...def].forEach((p,i)=>pon(p,gx-at*(AREA+3.2+(i%3)*1.1),(-4+i)*1.35));}
+    else if(tipo==='penalti'){b.x=S.x=gx-at*AREA;b.y=S.y=0;q.tx=S.x-at*1.45;q.ty=at*.95;[...rest,...def].forEach((p,i)=>pon(p,gx-at*(AREA+3.0+(i>>1)*.7),(i%2?1:-1)*(3.6+(i>>1)*1.25)));}
     const gp=e.j[0];if(gp!==q){gp.tx=-at*(LX-(tipo==='puerta'?0:4));gp.ty=0;}const g=r.j[0];g.tx=gx-at*(tipo==='penalti'?.15:.7);g.ty=tipo==='corner'?-.3*sgn(y):tipo==='falta'?clamp(-y*.10,-1,1):0;
     if(this.hum>=0)this.sel=k===this.hum?q:(tipo==='penalti'?g:this.mejorDef());
     S.espera=.55+Math.random()*.5;}
   mejorDef(){const e=this.eq[this.hum],b=this.b;let m=null,mv=1e9;for(const p of e.j){if(p.por||p.tonto>0||p.muro)continue;const d=hyp(p.x-b.x,p.y-b.y)+((p.x-b.x)*e.att>0?2.5:0);if(d<mv){mv=d;m=p;}}return m||e.j[1];}
   parado(dt){const S=this.set,q=S.q,b=this.b,T=this.ft;b.x=S.x;b.y=S.y;b.due=null;
     for(const p of this.todos){const d=hyp(p.tx-p.x,p.ty-p.y);if(p===q)this.ir(p,p.tx,p.ty,1.25,dt);else this.ir(p,p.tx,p.ty,1.12,dt);if(d<.25)this.mira(p,S.x+(S.x===p.x?.1:0),S.y,dt);
-      if(T>1.7&&d>.3&&(p===q||p.muro||p.por)&&!p.act){p.x=p.tx;p.y=p.ty;p.vx=p.vy=0;}}
+      if(T>(S.tipo==='banda'&&p===q?.9:1.7)&&d>.3&&(p===q||p.muro||p.por)&&!p.act){p.x=p.tx;p.y=p.ty;p.vx=p.vy=0;}}
     if(S.tipo==='banda'){b.manos=hyp(q.tx-q.x,q.ty-q.y)<.4?q:null;if(b.manos)q.agarra='throwin';}
-    if(!S.listo){if(T>.75&&hyp(q.tx-q.x,q.ty-q.y)<.3&&(T>1.75||S.tipo!=='falta'&&S.tipo!=='penalti')){S.listo=true;S.t0=T;this.avisa('listo',{tipo:S.tipo,k:S.k});if(S.tipo==='falta'||S.tipo==='penalti')this.avisa('pita',{n:1});}}
+    if(!S.listo){if(S.k===this.hum&&T>.15)for(const k in this.ent.pul)S.pide=k;if(T>(S.tipo==='banda'?.5:.75)&&hyp(q.tx-q.x,q.ty-q.y)<.3&&(T>1.75||S.tipo!=='falta'&&S.tipo!=='penalti')){S.listo=true;S.t0=T;this.avisa('listo',{tipo:S.tipo,k:S.k});if(S.tipo==='falta'||S.tipo==='penalti')this.avisa('pita',{n:1});}}
     if(!S.listo)return;const tl=T-S.t0,at=q.eq.att;
     this.mira(q,S.tipo==='banda'?S.x+at:at*LX,S.tipo==='banda'?0:S.tipo==='corner'?0:S.tipo==='falta'?0:S.y*.3,dt);
     if(S.k===this.hum)this.paradoHumano(S,q,dt,tl);else if(tl>S.espera)this.paradoIA(S,q);}
   directo(S){return S.tipo==='penalti'||(S.tipo==='falta'&&S.aPorteria);}
-  paradoHumano(S,q,dt,tl){const E=this.ent;
+  paradoHumano(S,q,dt,tl){const E=this.ent,ay=E.ap===undefined?E.y:E.ap;
     if(this.directo(S)||S.tipo==='corner'){
       if(this.carga){ // mientras cargas: joystick = efecto
-        this.carga.v=Math.min(1,this.carga.v+dt/1.0);if(S.tipo!=='penalti')S.cur=mezcla(S.cur,E.y,1-Math.exp(-6*dt));S.pot=this.carga.v;
+        this.carga.v=Math.min(1,this.carga.v+dt/1.0);if(S.tipo!=='penalti')S.cur=mezcla(S.cur,ay,1-Math.exp(-6*dt));S.pot=this.carga.v;
         if(E.sol[this.carga.b]||!E.b[this.carga.b]||this.carga.v>=1){const pot=this.carga.v;this.carga=null;this.lanza(S,q,pot,S.ap,S.cur);return;}
-      }else{const mx=S.tipo==='corner'?1:1.25;S.ap=clamp(S.ap+E.y*dt*1.35*(1),-mx,mx);
+      }else{const mx=S.tipo==='corner'?1:1.25;S.ap=clamp(S.ap+ay*dt*1.35,-mx,mx);
         if(E.pul.tiro||(S.tipo==='corner'&&E.pul.centro)||(S.tipo==='penalti'&&(E.pul.pase||E.pul.centro||E.pul.hondo))){this.carga={b:['tiro','centro','pase','hondo'].find(k=>E.pul[k]),v:0};S.cur=0;}
         else if(E.pul.pase&&S.tipo!=='penalti'){this.pasar(q,E.x,E.y,'pase');return;}
         else if(E.pul.centro&&S.tipo==='falta'){this.centrar(q,.6);return;}
         else if(E.pul.hondo&&S.tipo==='falta'){this.pasar(q,E.x,E.y,'hondo');return;}}
       if(tl>14)this.lanza(S,q,.6,S.ap,0);
-    }else{const dx=E.x,dy=E.y;if(hyp(dx,dy)>.3){q.ang=Math.atan2(dy,dx);}
-      if(E.pul.pase||E.pul.hondo||(S.tipo==='banda'&&E.pul.tiro))this.sacar(S,q,dx,dy,E.pul.hondo?'hondo':'pase');else if(E.pul.centro||E.pul.tiro)this.sacar(S,q,dx,dy,'largo');else if(tl>7)this.sacar(S,q,0,0,'pase');}}
+    }else{const dx=E.x,dy=E.y;if(hyp(dx,dy)>.3){q.ang=Math.atan2(dy,dx);}for(const k in E.pul)S.pide=k;let k=S.pide;
+      // en la banda, lo pulsado espera (0,9 s como mucho) a que haya un compañero libre
+      if(k&&S.tipo==='banda'&&tl<.9){const o=this.aQuien(q,dx,dy,k==='pase'||k==='tiro'?9.5:15);if(!o||this.libre(o)<2.3||this.tapado(q,o)>.15||hyp(o.tx-o.x,o.ty-o.y)>1.2)k=null;}
+      if(k==='pase'||k==='hondo'||(S.tipo==='banda'&&k==='tiro'))this.sacar(S,q,dx,dy,k==='hondo'?'hondo':'pase');else if(k)this.sacar(S,q,dx,dy,'largo');else if(tl>4.5){const o=this.libreMejor(q,S.tipo==='banda'?9.5:14);this.sacar(S,q,o?o.x-q.x:0,o?o.y-q.y:0,'pase');}}}
   sacar(S,q,dx,dy,modo){if(S.tipo==='banda'){this.sueltaBanda(q,dx,dy,modo==='largo'||modo==='hondo');return;}if(modo==='largo')this.centrar(q,.7,dx,dy);else this.pasar(q,dx,dy,modo);}
-  sueltaBanda(q,dx,dy,largo){let o=this.elige(q,dx,dy,largo?14:8.5,true);const b=this.b;const tx=o?o.x+o.vx*.4:q.x+q.eq.att*4,ty=o?o.y+o.vy*.4:q.y-sgn(q.y)*3.5;this.accion(q,'throwin',.18,()=>{const h=this.mano(q);b.x=h[0];b.y=h[1];b.z=h[2];const d=hyp(tx-b.x,ty-b.y),v=clamp(d*1.6,5.5,11.5),t=d/v;this.patada(q,(tx-b.x)/t,(ty-b.y)/t,(.35-b.z+.5*GRAV*t*t)/t,0,'pase');this.recibe(o);});q.ang=Math.atan2(ty-q.y,tx-q.x);this.aJuego();}
+  // a quién va el saque: el que señalas o, si está muy marcado, el más libre
+  aQuien(q,dx,dy,L){const m=this.libreMejor(q,L);if(hyp(dx,dy)<=.25)return m;const o=this.elige(q,dx,dy,L,true);return o&&(this.libre(o)>1.5||!m||m===o)?o:m||o;}
+  sueltaBanda(q,dx,dy,largo){const b=this.b,L=largo?15:9.5;const o=this.aQuien(q,dx,dy,L);const tx=o?o.x+o.vx*.3:q.x+q.eq.att*4,ty=o?clamp(o.y+o.vy*.3,-LY+.7,LY-.7):q.y-sgn(q.y)*3.5;this.accion(q,'throwin',.18,()=>{const h=this.mano(q);b.x=h[0];b.y=h[1];b.z=h[2];const d=hyp(tx-b.x,ty-b.y),v=clamp(4.2+d*.62,5.5,11.5),t=d/v;b.y=clamp(b.y,-LY+.05,LY-.05);this.patada(q,(tx-b.x)/t,(ty-b.y)/t,(.30-b.z+.5*GRAV*t*t)/t,0,'pase');this.recibe(o);this.sigue(q);});q.ang=Math.atan2(ty-q.y,tx-q.x);this.aJuego();}
   aJuego(){this.fase='juego';this.ft=0;for(const p of this.todos){p.muro=false;}this.carga=null;}
   // lanzamiento directo: ap apunta sobre la línea de gol, pot potencia/altura, cur efecto
   calcula(S,pot,ap,cur){const at=this.eq[S.k].att;
@@ -127,14 +131,14 @@ class Partido{
     this.accion(q,'shoot',.30,()=>{this.b.z=.05;this.patada(q,k.vx,k.vy,k.vz,k.ef,'tiro');if(S.tipo==='corner'){this.b.tiro=null;this.b.tipo='centro';}this.avisa('fuerte',{});for(const p of S.barrera)if(Math.random()<.8)p.act={n:'header',t:.08,dur:.5,salto:true};if(S.tipo==='penalti')this.tiraPortero(S,k);},{x:S.x,y:S.y});
     q.corrida={x:S.x-Math.cos(q.ang)*.35,y:S.y-Math.sin(q.ang)*.35};if(pen){this.fase='pen-tiro';this.ft=0;}else this.aJuego();
     this.recep=null;}
-  tiraPortero(S,k){const g=this.rival(this.eq[S.k]).j[0];let lado;if(g.eq.k===this.hum){lado=Math.abs(this.ent.y)>.3?sgn(this.ent.y):0;g.manual=true;}else{const lee=Math.random()<.08+.30*this.niv.portero;lado=lee?(Math.abs(k.ty)<.55?0:sgn(k.ty)):[-1,0,1][Math.floor(Math.random()*3)];if(lado===0&&Math.random()<.5&&!lee)lado=1;}
+  tiraPortero(S,k){const g=this.rival(this.eq[S.k]).j[0];let lado;if(g.eq.k===this.hum){{const y=this.ent.ap===undefined?this.ent.y:this.ent.ap;lado=Math.abs(y)>.3?sgn(y):0;}g.manual=true;}else{const lee=Math.random()<.08+.30*this.niv.portero;lado=lee?(Math.abs(k.ty)<.55?0:sgn(k.ty)):[-1,0,1][Math.floor(Math.random()*3)];if(lado===0&&Math.random()<.5&&!lee)lado=1;}
     g.lado=lado;g.penalti=k;if(lado){g.act={n:'dive'+(lado>0?'L':'R')+(k.hz>.9?'H':'L'),t:0,dur:.85};g.vy=lado*clamp(.72/k.t,1.2,4.6);g.vx=0;}else g.act={n:'gkcatch',t:0,dur:.7};g.penal=true;}
   paradoIA(S,q){const at=q.eq.att;S.espera=1e9;
     if(S.tipo==='penalti'){this.lanza(S,q,.35+Math.random()*.42,(Math.random()<.5?-1:1)*(.45+Math.random()*.42),0);}
     else if(S.tipo==='falta'&&S.aPorteria){const l=Math.random()<.5?-1:1;this.lanza(S,q,.42+Math.random()*.3,l*(.5+Math.random()*.4),l*(.4+Math.random()*.6));}
     else if(S.tipo==='corner'){if(Math.random()<.2)this.pasar(q,0,0,'pase');else this.lanza(S,q,.3+Math.random()*.5,(Math.random()-.5)*1.4,Math.random()-.5);}
     else if(S.tipo==='banda')this.sueltaBanda(q,0,0,Math.random()<.25);
-    else if(S.tipo==='puerta'){Math.random()<.55?this.pasar(q,0,0,'pase'):this.centrar(q,.6,at,Math.random()-.5);}
+    else if(S.tipo==='puerta'){const o=this.libreMejor(q,13);o&&Math.random()<.7?this.pasar(q,o.x-q.x,o.y-q.y,'pase'):this.centrar(q,.6,at,Math.random()-.5);}
     else Math.random()<.6?this.pasar(q,0,0,'pase'):this.centrar(q,.6);}
   // ---------- acciones ----------
   accion(p,n,cuando,fn,suelo){p.act={n,t:0,dur:DUR[n]||.5,cuando,fn,suelo};}
@@ -143,22 +147,27 @@ class Partido{
   // elige compañero por dirección del joystick
   elige(p,dx,dy,max=16,cerca){let m=null,mv=-1e9;const hay=hyp(dx,dy)>.25,at=p.eq.att;if(!hay){dx=Math.cos(p.ang);dy=Math.sin(p.ang);}const n=hyp(dx,dy)||1;dx/=n;dy/=n;
     for(const o of p.eq.j){if(o===p||o.tonto>0)continue;const X=o.x-p.x,Y=o.y-p.y,d=hyp(X,Y);if(d<1.2||d>max+4)continue;const c=(X*dx+Y*dy)/d;let v=c*(hay?5.5:2.2)-Math.abs(d-6)*.12-(d>max?3:0);v+=Math.min(2,this.libre(o))*.7+X*at/d*(hay?.3:1);v-=this.tapado(p,o)*1.2;if(o.por)v-=3.5;if(hay&&c<.35)v-=4;if(v>mv){mv=v;m=o;}}return m;}
+  libreMejor(p,max){let m=null,mv=-1e9;const at=p.eq.att;for(const o of p.eq.j){if(o===p||o.por||o.tonto>0)continue;const d=hyp(o.x-p.x,o.y-p.y);if(d<1.8||d>max)continue;const v=Math.min(3.2,this.libre(o))*1.1-this.tapado(p,o)*2-Math.abs(d-5)*.12+(o.x-p.x)*at*.05;if(v>mv){mv=v;m=o;}}return m;}
   libre(o){let m=9;for(const r of this.rival(o.eq).j)m=Math.min(m,hyp(r.x-o.x,r.y-o.y));return m;}
   tapado(a,o){const X=o.x-a.x,Y=o.y-a.y,d=hyp(X,Y)||1;let k=0;for(const r of this.rival(a.eq).j){const u=((r.x-a.x)*X+(r.y-a.y)*Y)/d;if(u<.5||u>d-.2)continue;const l=Math.abs(-(r.x-a.x)*Y+(r.y-a.y)*X)/d;if(l<1.1)k+=1.1-l;}return k;}
   err(p,k=1){const e=(p.eq.k===this.hum?.55*(1-.4*this.niv.ayuda):this.niv.error)*(11-p.tec)/7*k;return(Math.random()+Math.random()-1)*e;}
   pasar(p,dx,dy,modo){const par=this.fase==='parado';let o=this.elige(p,dx,dy);const at=p.eq.att,b=this.b;
-    if(modo==='hondo'){ // al hueco: el que mejor puede correr hacia portería
-      let m=null,mv=-1e9;for(const q of p.eq.j){if(q===p||q.por)continue;const X=q.x-p.x,Y=q.y-p.y,d=hyp(X,Y);if(d>17)continue;let v=X*at*.35+Math.min(3,this.libre(q))*.3+(hyp(dx,dy)>.25?(X*dx+Y*dy)/Math.max(d,1)*3.2:0)+q.vel*.12;if(X*at<-3)v-=4;if(v>mv){mv=v;m=q;}}o=m||o;}
+    const hu=modo==='hondo'?this.hueco(p,dx,dy):null;if(hu)o=hu.o;
     const manos=b.manos===p&&p.por;const lanza=()=>{let tx,ty;b.ult=p;
-      if(o){const d0=hyp(o.x-b.x,o.y-b.y);if(modo==='hondo'){const av=clamp(3.2+d0*.28,3.5,6.5);tx=clamp(o.x+at*av,-LX+1,LX-1.6);let fy=(hyp(dx,dy)>.3?dy*2.4:0)+o.vy*.35;tx=at>0?Math.min(tx,LX-1.6):Math.max(tx,-LX+1.6);ty=clamp(o.y+fy+(Math.abs(o.y)>5?-sgn(o.y)*1:0),-LY+1,LY-1);o.corre={x:tx,y:ty,t:2.2};}
+      if(o){const d0=hyp(o.x-b.x,o.y-b.y);if(hu){tx=hu.x;ty=hu.y;}
         else{const t=this.tPase(p,d0);tx=clamp(o.x+o.vx*t*.8,-LX+.6,LX-.6);ty=clamp(o.y+o.vy*t*.8,-LY+.5,LY-.5);}}
       else{const n=hyp(dx,dy)>.2?Math.atan2(dy,dx):p.ang;tx=b.x+Math.cos(n)*7;ty=b.y+Math.sin(n)*7;}
-      const d=hyp(tx-b.x,ty-b.y);const v=this.velPase(p,d,modo==='hondo'&&o?hyp(tx-o.x,ty-o.y)/(o.rap*1.2*this.patio.corre):0)*(manos?.92:1);const a=Math.atan2(ty-b.y,tx-b.x)+this.err(p,.075);
-      // si hay un rival en medio y la distancia es larga, se eleva un poco
-      const alto=modo==='hondo'&&d>6&&o&&this.tapado(p,{x:tx,y:ty})>.5;if(alto){const w=Math.max(10.5,v),t=d/w;this.patada(p,Math.cos(a)*w,Math.sin(a)*w,.5*GRAV*t*.82,0,'hondo');}else this.patada(p,Math.cos(a)*v,Math.sin(a)*v,manos?1.5:.25,0,modo);
+      const d=hyp(tx-b.x,ty-b.y);const v=hu?d/hu.t+.5*this.patio.fr*hu.t:this.velPase(p,d,0)*(manos?.92:1);const a=Math.atan2(ty-b.y,tx-b.x)+this.err(p,.075);
+      if(hu&&hu.alto){const w=d/hu.t;this.patada(p,Math.cos(a)*w,Math.sin(a)*w,.5*GRAV*hu.t*.86,0,'hondo');}else this.patada(p,Math.cos(a)*v,Math.sin(a)*v,manos?1.5:.25,0,modo);
       this.recibe(o);if(p.eq.k!==this.hum||!o)this.sigue(p);};
-    const A=o?Math.atan2((modo==='hondo'?o.y:o.y)-p.y,(modo==='hondo'?o.x+at*3:o.x)-p.x):hyp(dx,dy)>.2?Math.atan2(dy,dx):p.ang;p.ang=A;
+    const A=hu?Math.atan2(hu.y-p.y,hu.x-p.x):o?Math.atan2(o.y-p.y,o.x-p.x):hyp(dx,dy)>.2?Math.atan2(dy,dx):p.ang;p.ang=A;
     if(manos)this.accion(p,'gkthrow',.22,lanza);else this.accion(p,par&&p.por?'shoot':'pass',par?.16:.07,lanza,par?{x:b.x,y:b.y}:null);if(par){p.corrida={x:b.x-Math.cos(A)*.35,y:b.y-Math.sin(A)*.35};this.aJuego();}}
+  // prueba puntos por delante de cada compañero y se queda con el que más ventaja da sobre los rivales
+  hueco(p,dx,dy){const b=this.b,at=p.eq.att,e=p.eq,R=this.rival(e),hay=hyp(dx,dy)>.25,n=hyp(dx,dy)||1,fe=this.patio.corre*this.factor(e)*1.22,fr=this.patio.corre*this.factor(R)*1.18,area=p.x*at>LX*.4;let m=null,mv=-1e9;
+    for(const o of e.j){if(o===p||o.por||o.tonto>0||(o.x-p.x)*at<(area?-9:-5))continue;for(const av of area?[.8,2.5,4.5,6.5]:[2.5,4.5,6.5,8.5])for(const la of[-3.4,-1.6,0,1.6,3.4]){const x=o.x+at*av,y=o.y+la;if(Math.abs(x)>LX-1.9||Math.abs(y)>LY-1.1)continue;const X=x-b.x,Y=y-b.y,d=hyp(X,Y);if(d<3||d>19||X*at<(area?-3.5:2.5))continue;
+        const tq=hyp(x-o.x,y-o.y)/(o.rap*fe)+.12;const tap=this.tapado(p,{x,y}),alto=tap>.25;const tb=this.tPase(p,d)*(alto?1.45:1);const t=Math.max(tb,tq*.95);if(t>tb*2.1||t>(alto?1.45:2.1))continue;
+        let tr=9;for(const q of R.j){if(q.tonto>0)continue;const dq=hyp(q.x-x,q.y-y);if(q.por&&Math.abs(x)<LX-AREA-1)continue;tr=Math.min(tr,Math.max(0,dq-.4)/(q.rap*fr)+.10);}
+        const g=tr-Math.max(t,tq),c=(X*dx+Y*dy)/(d*n);const v=clamp(g,-1.5,1)*2.6+(area?-hyp(x-at*(LX-4),y)*.2:Math.min(X*at,11)*.22)-Math.abs(y)*.05-(alto?.45:0)+(hay?c*2.4-(c<.3?3:0):0);if(v>mv){mv=v;m={o,x,y,t,alto,g};}}}return m;}
   // un pase llega en un tiempo fijo según la distancia, sea cual sea el suelo
   tPase(p,d){return(.22+d*.062)*(this.hum>=0&&p.eq.k!==this.hum?this.niv.pase:1);}
   velPase(p,d,espera){const t=Math.max(this.tPase(p,d),Math.min(espera*.88,this.tPase(p,d)*1.7));return clamp(d/t+.5*this.patio.fr*t+(this.patio.suelo===4?d*.09:0),5.5,16.5);}
@@ -169,7 +178,7 @@ class Partido{
       tx=at*(LX-2.5-(1-pot)*.8);ty=clamp((o?o.y*.45:0)+dy*1.8-sgn(p.y)*(pot-.5)*2.6,-3.2,3.2);if(o){o.corre={x:tx,y:ty,t:1.8};}}
     else{o=this.elige(p,dx,dy,22);if(o){tx=o.x+o.vx*.7+at*1.2*pot;ty=o.y+o.vy*.7;}else{const a=hyp(dx,dy)>.2?Math.atan2(dy,dx):p.ang;tx=p.x+Math.cos(a)*(8+pot*8);ty=p.y+Math.sin(a)*(8+pot*8);}}
     tx=clamp(tx,-LX+1,LX-1);ty=clamp(ty,-LY+1,LY-1);const A=Math.atan2(ty-p.y,tx-p.x);p.ang=A;const manos=b.manos===p;
-    this.accion(p,manos?'gkthrow':'shoot',manos?.22:par?.28:.10,()=>{tx+=this.err(p,.8);ty+=this.err(p,.8);const d=hyp(tx-b.x,ty-b.y),v=clamp(prof?7+d*.38:8+d*.40,7.6,14.5),t=d/v;const ef=prof?-sgn(b.y)*at*.10*(at>0?1:1)*1:0,lat=.5*ef*v*t*t,nx=-(ty-b.y)/d,ny=(tx-b.x)/d;
+    this.accion(p,manos?'gkthrow':'shoot',manos?.22:par?.28:.10,()=>{tx+=this.err(p,.8);ty+=this.err(p,.8);const d=Math.max(.5,hyp(tx-b.x,ty-b.y)),v=clamp(prof?7+d*.38:8+d*.40,7.6,14.5),t=Math.max(.4,d/v);const ef=prof?-sgn(b.y)*at*.10*(at>0?1:1)*1:0,lat=.5*ef*v*t*t,nx=-(ty-b.y)/d,ny=(tx-b.x)/d;
       this.patada(p,(tx-b.x)/t-nx*lat/t,(ty-b.y)/t-ny*lat/t,((prof?1.0:.3)-b.z+.5*GRAV*t*t)/t,ef,'centro');this.recibe(o);this.sigue(p);},par?{x:b.x,y:b.y}:null);if(par){p.corrida={x:b.x-Math.cos(A)*.35,y:b.y-Math.sin(A)*.35};this.aJuego();}}
   chutar(p,pot,dy,remate){const b=this.b,at=p.eq.att,g=this.rival(p.eq).j[0];const gx=at*LX;let ay;if(Math.abs(dy)>.25)ay=dy*(GW-.28);else{const l=g.y-p.y*.15>0?-1:1;ay=l*(GW*.62);}
     const d=hyp(gx-p.x,ay-p.y);p.ang=Math.atan2(ay-p.y,gx-p.x);const esp=this.presion(p);
@@ -192,7 +201,7 @@ class Partido{
         if(p===due){this.conBalon(p,dt,f);continue;}
         // pase del jugador que no llego a cortar: no me echo encima del que recibe
         if(!due&&this.recep&&this.esRival(e)&&this.recep.eq!==e&&ca[e.k].p===p&&ca[e.k].t>tR+this.niv.corta){const c=this.pred[Math.min(this.pred.length-1,Math.round(tR/.05))]||[b.x,b.y];this.aguanta(p,c[0],c[1],this.niv.hueco,dt,f);continue;}
-        if(!due&&(this.recep===p||(ca[e.k].p===p&&(!this.recep||this.recep.eq!==e||ca[e.k].t<this.corta(this.recep).t-.35)&&!(e.k===this.hum&&ca[e.k].p!==p)))){const c=this.recep===p?this.corta(p,f):p.ct;if(e.k===this.hum||p.reac===undefined||this.b.edad>this.niv.reac||this.recep===p)this.ir(p,c.x,c.y,1.18*f*(this.recep===p&&c.t>.9?.92:1),dt,true);this.rematar(p);continue;}
+        if(!due&&(this.recep===p||(ca[e.k].p===p&&(!this.recep||this.recep.eq!==e||ca[e.k].t<this.corta(this.recep).t-.35)&&!(e.k===this.hum&&ca[e.k].p!==p)))){const c=this.recep===p?this.corta(p,f):p.ct;if(e.k===this.hum||p.reac===undefined||this.b.edad>this.niv.reac||this.recep===p)this.ir(p,c.x,c.y,(b.tipo==='hondo'&&this.recep===p?1.25:1.18*(this.recep===p&&c.t>.9?.92:1))*f,dt,true);this.rematar(p);continue;}
         if(p===pres){this.presiona(p,due,dt,f);continue;}
         if(p.corre){p.corre.t-=dt;if(p.corre.t<=0||hyp(p.corre.x-p.x,p.corre.y-p.y)<.4)p.corre=null;else{this.ir(p,p.corre.x,p.corre.y,1.2*f,dt);continue;}}
         this.sitio(p,e,mia,due,dt,f);}}}
@@ -248,10 +257,10 @@ class Partido{
   rebota(p){const b=this.b,s=hyp(b.vx,b.vy),a=Math.atan2(b.y-p.y,b.x-p.x)+(Math.random()-.5)*.8;b.vx=Math.cos(a)*s*.38;b.vy=Math.sin(a)*s*.38;b.vz=1.5+Math.random()*2.5;b.ef=0;b.toque=true;b.edad=0;b.tipo='rebote';b.ult=p;b.tiro=null;p.frio=.3;this.avisa('golpe',{x:p.x,y:p.y});this.predecir();}
   // ---------- portero ----------
   enSuArea(p){return -p.x*p.eq.att>LX-AREA-.6&&Math.abs(p.y)<GW+AREA;}
-  atrapa(p,rel){const b=this.b;b.due=null;b.manos=p;b.ult=p;b.tiro=null;b.ef=0;b.tipo=null;this.recep=null;p.act={n:'gkcatch',t:.12,dur:DUR.gkcatch};p.agarra='gkhold';p.espera=.9+Math.random()*.8;p.vx*=.3;p.vy*=.3;this.avisa('parada',{p,f:rel});if(p.eq.k===this.hum){this.sel=p;p.espera=6;}for(const q of this.todos)q.pensar=0;}
+  atrapa(p,rel){const b=this.b;b.due=null;b.manos=p;b.ult=p;b.tiro=null;b.ef=0;b.tipo=null;this.recep=null;p.act={n:'gkcatch',t:.12,dur:DUR.gkcatch};p.agarra='gkhold';p.espera=.9+Math.random()*.8;p.vx*=.3;p.vy*=.3;this.avisa('parada',{p,f:rel});if(p.eq.k===this.hum){this.sel=p;p.espera=3.5;}for(const q of this.todos)q.pensar=0;}
   portero(p,dt,f){const b=this.b,at=p.eq.att,gx=-at*LX,hum=p.eq.k===this.hum;const sk=(hum?.70+.14*this.niv.ayuda:this.hum<0?.70:this.niv.portero)+(p.def-7)*.025;
-    if(b.manos===p){p.espera-=dt;this.mira(p,0,0,dt);const lib=p.x*at<-LX+3.2;this.mueve(p,lib&&!hum?at*2.2:0,0,dt);if(p.espera<=0){if(Math.random()<.65)this.pasar(p,0,0,'pase');else this.centrar(p,.6,at,(Math.random()-.5));}return;}
-    if(b.due===p){this.pasar(p,at,Math.random()-.5,'pase');return;}
+    if(b.manos===p){p.espera-=dt;this.mira(p,0,0,dt);const lib=p.x*at<-LX+3.2;this.mueve(p,lib&&!hum?at*2.2:0,0,dt);if(p.espera<=0&&!p.act){const o=this.libreMejor(p,14);if(o&&Math.random()<.75)this.pasar(p,o.x-p.x,o.y-p.y,'pase');else this.centrar(p,.6,at,(Math.random()-.5));}return;}
+    if(b.due===p){if(!p.act){const o=this.libreMejor(p,14);if(o)this.pasar(p,o.x-p.x,o.y-p.y,'pase');else this.centrar(p,.7,at,0);}return;}
     // ¿va a puerta?
     const vx=b.vx*-at;let am=null;if(!b.due&&vx>4.5){const px=p.x+at*.05;const t=(px-b.x)/b.vx;if(t>0&&t<1.5){const i=clamp(Math.round(t/.05),0,this.pred.length-1),q=this.pred[i];if(q&&Math.abs(q[1])<GW+.55&&q[2]<GH+.5)am={t,y:q[1],z:q[2]};}}
     if(am){const reac=hum?.16:this.niv.reac;if(b.edad<reac*.8){this.mueve(p,0,0,dt);return;}
@@ -271,13 +280,13 @@ class Partido{
   // ---------- humano ----------
   humano(dt){const E=this.ent,p=this.sel,b=this.b;if(!p)return;const mia=(b.due||b.manos)===p;const eq=p.eq,at=eq.att;this.cambio-=dt;const m=hyp(E.x,E.y);
     const due=b.due||b.manos;
-    if(b.manos===p){this.mueve(p,0,0,dt);if(m>.3)p.ang+=clamp(difAng(Math.atan2(E.y,E.x),p.ang),-8*dt,8*dt);p.espera-=dt;if(!p.act){if(E.pul.pase||E.pul.hondo)this.pasar(p,E.x,E.y,E.pul.hondo?'hondo':'pase');else if(E.pul.centro||E.pul.tiro)this.centrar(p,.7,E.x,E.y);else if(p.espera<=0)this.pasar(p,0,0,'pase');}return;}
+    if(b.manos===p){this.mueve(p,0,0,dt);if(m>.3)p.ang+=clamp(difAng(Math.atan2(E.y,E.x),p.ang),-8*dt,8*dt);p.espera-=dt;for(const k in E.pul)p.pide=k;if(!p.act&&this.fase==='juego'){const k=p.pide;p.pide=null;if(k==='pase'||k==='hondo')this.pasar(p,E.x,E.y,k);else if(k)this.centrar(p,.7,E.x,E.y);else if(p.espera<=0){const o=this.libreMejor(p,14);this.pasar(p,o?o.x-p.x:0,o?o.y-p.y:0,'pase');}}return;}
     // tiro cargado
     if(this.carga){this.carga.v=Math.min(1,this.carga.v+dt/.62);const c=this.carga;if(E.sol[c.b]||!E.b[c.b]||c.v>=1){this.carga=null;const v=c.v;if(mia&&!p.act){c.b==='tiro'?this.chutar(p,v,E.y):this.centrar(p,v,E.x,E.y);}else this.cola={b:c.b,v,t:.55};}}
     if(!p.act&&p.tonto<=0){let f=E.esprint&&p.aire>.02&&m>.6?1.27:1;if(f>1)p.aire=Math.max(0,p.aire-dt*.20);const v=p.rap*f*(mia?.95:1)*this.patio.corre*Math.min(1,m*1.15);
       let vx=m>.12?E.x/m*v:0,vy=m>.12?E.y/m*v:0;
       if(!due&&(this.recep===p||(!this.recep&&this.ca&&this.ca[eq.k].p===p&&m<.15))){ // ayuda al receptor
-        const c=this.corta(p),d=hyp(c.x-p.x,c.y-p.y)||1;const k=m<.15?1:.55;const w=p.rap*1.15*Math.min(1,d/.4);vx=mezcla(vx,(c.x-p.x)/d*w,k);vy=mezcla(vy,(c.y-p.y)/d*w,k);}
+        const c=this.corta(p),d=hyp(c.x-p.x,c.y-p.y)||1;const ho=b.tipo==='hondo';const k=m<.15?1:ho?.88:.55;const w=p.rap*(ho?1.26:1.15)*this.patio.corre*Math.min(1,d/.4);vx=mezcla(vx,(c.x-p.x)/d*w,k);vy=mezcla(vy,(c.y-p.y)/d*w,k);}
       this.mueve(p,vx,vy,dt);if(m<.12&&!mia)this.mira(p,b.x,b.y,dt);}
     if(mia){this.tuvo=this.t; // no se sale solo por la banda si va conduciendo
       if(!this.patio.jaula){const L=LY-.35;if(Math.abs(p.y)>L-.25&&p.vy*p.y>0){p.vy*=Math.max(0,1-14*dt);if(Math.abs(p.y)>L)p.y=sgn(p.y)*L;}const X=LX-.55;if(Math.abs(p.x)>X-.2&&p.vx*p.x>0&&Math.abs(p.y)>GW+.1){p.vx*=Math.max(0,1-14*dt);if(Math.abs(p.x)>X)p.x=sgn(p.x)*X;}}}

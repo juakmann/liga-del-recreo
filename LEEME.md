@@ -25,6 +25,7 @@ Para retocar un movimiento, cambia sus poses en `anims()` de `kid.cpp` y mira la
 
 ## Pruebas
 - `node herramientas/pruebas/persona.js <nivel 0-4> <partidos>`: un jugador con reflejos humanos; mide victorias, tiempo libre al recibir y velocidad de pase. Úsalo al tocar `NIVELES`.
+- `node herramientas/pruebas/jugadas.js <nivel 0-4> <partidos>`: saques de banda, porteros y pases al hueco.
 - `node herramientas/pruebas/fuzz.js nada|azar|machaca|esquina`: mandos absurdos en los 8 patios y 5 niveles; avisa de atascos, balones sueltos y NaN.
 
 ## Versiones

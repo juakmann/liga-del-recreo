@@ -50,5 +50,5 @@ const NIVELES=[
  {id:3,nombre:'Difícil',detalle:'Aprietan pronto y marcan de cerca',vel:0.845,reac:0.38,error:1.78,robo:0.49,portero:0.54,decide:0.55,respiro:1.3,hueco:2.0,calma:1.2,corta:-0.1,marca:0.3,pase:1.1,tira:0.68,ayuda:0.48},
  {id:4,nombre:'Leyenda',detalle:'Los mayores de sexto: ni un respiro',vel:0.885,reac:0.28,error:1.4,robo:0.66,portero:0.64,decide:0.45,respiro:0.9,hueco:1.7,calma:0.9,corta:0,marca:0.42,pase:1,tira:0.8,ayuda:0.3},
 ];
-const VERSION='1.0'; // súbela con cada cambio publicado y apúntalo en CAMBIOS.md
+const VERSION='1.1'; // súbela con cada cambio publicado y apúntalo en CAMBIOS.md
 if(typeof module!=='undefined')module.exports={VERSION,COLEGIOS,PATIOS,NIVELES,PIEL,PELO};
