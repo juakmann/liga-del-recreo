@@ -1,5 +1,7 @@
 # Liga del Recreo
 
+Jugar: https://juakmann.github.io/liga-del-recreo/
+
 Fútbol arcade 2.5D en patios de colegio. Sin dependencias: HTML, CSS y JavaScript con WebGL 2.
 
 Para probarlo en local: `python3 -m http.server` y abre `http://localhost:8000`.
@@ -28,7 +30,7 @@ Para retocar un movimiento, cambia sus poses en `anims()` de `kid.cpp` y mira la
 ## Versiones
 La web se publica sola desde la rama `main` con GitHub Pages. Para sacar una versión:
 1. Cambia `VERSION` en `js/datos.js` y apunta lo nuevo en `CAMBIOS.md`.
-2. Pasa las pruebas y haz commit en `main`.
-3. Pon una etiqueta (`git tag v1.1`) y sube las dos cosas: `git push origin main v1.1`.
+2. Pasa las pruebas y haz commit en `main` con el número delante: `1.1: qué cambia`.
+3. `git push origin main`. La web tarda unos minutos en actualizarse.
 
-Para volver atrás: `git revert <commit>` y sube, o mira cómo era con `git checkout v1.0`.
+Cada versión es un commit con su número. Para volver atrás: `git revert <commit>` y sube.
